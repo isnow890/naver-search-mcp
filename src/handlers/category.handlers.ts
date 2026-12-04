@@ -2,6 +2,7 @@
 import { existsSync, readFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
+import { FindCategorySchema } from '../schemas/category.schemas.js';
 
 // 메모리 누수 방지를 위한 지연 로딩 캐시
 let categoriesCache: any[] | null = null;
@@ -222,14 +223,21 @@ function levenshteinDistance(str1: string, str2: string): number {
 /**
  * 카테고리 검색 핸들러
  */
-export const findCategoryHandler = async ({ query, max_results = 10 }: any) => {
+export const findCategoryHandler = async (args: any) => {
   try {
+    // MCP를 거치지 않고 직접 호출하는 경우에도 같은 입력 범위를 적용한다.
+    const { query, max_results } = FindCategorySchema.parse(args);
     const results = await smartCategorySearch(query, max_results);
     
     if (results.length === 0) {
+      // 추천 검색어는 데이터의 대분류 이름에서 만든다. 고정 목록은 데이터에 없는 말
+      // ("가전제품")이나 엉뚱한 분류에 걸리는 말("스마트폰" → 스마트키)이 섞일 수 있다.
+      const topLevelNames = (await loadCategoryData())
+        .filter(category => category.level1 && !category.level2)
+        .map(category => category.level1);
       return {
         message: `"${query}"와 관련된 카테고리를 찾을 수 없습니다. 다른 검색어를 시도해보세요.`,
-        suggestions: ["패션", "화장품", "가구", "스마트폰", "가전제품", "스포츠", "도서", "자동차", "식품", "뷰티"]
+        suggestions: topLevelNames
       };
     }
     
