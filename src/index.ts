@@ -254,7 +254,7 @@ export function createNaverSearchServer({
     "datalab_search",
     {
       description:
-        "📊 Analyze search keyword trends over time using Naver DataLab. Track popularity changes, seasonal patterns, and compare multiple keywords. Perfect for market research and trend analysis. Optional device/gender/ages filters count only matching searchers (e.g. mobile searches by women aged 19-29: device 'mo', gender 'f', ages ['3','4']); results are not split by segment, so call once per segment to compare segments. (네이버 데이터랩 검색어 트렌드 분석 - device/gender/ages로 검색 사용자 조건을 좁힐 수 있습니다)",
+        "📊 Analyze search keyword trends over time using Naver DataLab. Track popularity changes, seasonal patterns, and compare multiple keywords. Perfect for market research and trend analysis. Optional device/gender/ages filters count only matching searchers (e.g. mobile searches by women aged 19-29: device 'mo', gender 'f', ages ['3','4']); results are not split by segment. Ratios are relative within each call (the highest point in that call is 100), so separate calls per segment show how keywords compare within each segment, not which segment searches more. (네이버 데이터랩 검색어 트렌드 분석 - device/gender/ages로 검색 사용자 조건을 좁힐 수 있습니다. 비율은 호출마다 최댓값을 100으로 맞춘 상대값이라, 따로 호출한 결과끼리 검색량을 비교할 수는 없습니다)",
       inputSchema: DatalabSearchSchema.shape,
     },
     async (args) => {
