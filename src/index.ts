@@ -56,6 +56,11 @@ export const configSchema = z.object({
     .describe("NAVER API HUB Client Secret"),
 });
 
+// 모든 툴은 네이버 데이터를 조회만 하고 바꾸지 않는다.
+// openWorldHint는 외부 서비스(네이버 API)를 호출하는지 여부다.
+const NAVER_API_TOOL = { readOnlyHint: true, openWorldHint: true } as const;
+const LOCAL_DATA_TOOL = { readOnlyHint: true, openWorldHint: false } as const;
+
 // Global server instance to prevent memory leaks
 let globalServerInstance: McpServer | null = null;
 let currentConfig: z.infer<typeof configSchema> | null = null;
@@ -132,6 +137,8 @@ export function createNaverSearchServer({
   server.registerTool(
     "search_webkr",
     {
+      title: "네이버 웹문서 검색",
+      annotations: NAVER_API_TOOL,
       description:
         "🌐 Search Korean web documents and general content. Comprehensive search across Korean websites and online content. Find articles, information, and documents from various Korean sources. (네이버 웹문서 검색 - 한국 웹사이트 종합 검색)",
       inputSchema: SearchWithoutSortArgsSchema.shape,
@@ -147,6 +154,8 @@ export function createNaverSearchServer({
   server.registerTool(
     "search_news",
     {
+      title: "네이버 뉴스 검색",
+      annotations: NAVER_API_TOOL,
       description:
         "📰 Search latest Korean news articles from major outlets. Perfect for current events, breaking news, and recent developments. Covers politics, economy, society, and international news. (네이버 뉴스 검색 - 최신 뉴스와 시사 정보)",
       inputSchema: SearchArgsSchema.shape,
@@ -162,6 +171,8 @@ export function createNaverSearchServer({
   server.registerTool(
     "search_blog",
     {
+      title: "네이버 블로그 검색",
+      annotations: NAVER_API_TOOL,
       description:
         "✍️ Search personal blogs and reviews for authentic user experiences. Great for product reviews, personal stories, detailed tutorials, and real user opinions. Find genuine Korean perspectives. (네이버 블로그 검색 - 실제 사용자 후기와 개인적 경험)",
       inputSchema: SearchArgsSchema.shape,
@@ -177,6 +188,8 @@ export function createNaverSearchServer({
   server.registerTool(
     "search_image",
     {
+      title: "네이버 이미지 검색",
+      annotations: NAVER_API_TOOL,
       description:
         "🖼️ Search for images with Korean context and relevance. Find visual content, infographics, charts, and photos related to your search terms. Great for visual research and content discovery. Use `filter` (large/medium/small) to restrict image size. (네이버 이미지 검색 - 시각적 컨텐츠 발견)",
       inputSchema: ImageSearchArgsSchema.shape,
@@ -192,6 +205,8 @@ export function createNaverSearchServer({
   server.registerTool(
     "search_kin",
     {
+      title: "네이버 지식iN 검색",
+      annotations: NAVER_API_TOOL,
       description:
         "❓ Search Naver KnowledgeiN for Q&A and community-driven answers. Find solutions to problems, get expert advice, and discover community insights on various topics. Sort by `point` to rank by rating. (네이버 지식iN 검색 - 질문과 답변, 커뮤니티 지식)",
       inputSchema: KinSearchArgsSchema.shape,
@@ -207,6 +222,8 @@ export function createNaverSearchServer({
   server.registerTool(
     "search_encyc",
     {
+      title: "네이버 지식백과 검색",
+      annotations: NAVER_API_TOOL,
       description:
         "📖 Search Naver Encyclopedia for authoritative knowledge and definitions. Best for academic research, getting reliable information, and understanding Korean concepts and terminology. (네이버 지식백과 검색 - 신뢰할 수 있는 정보와 정의)",
       inputSchema: SearchWithoutSortArgsSchema.shape,
@@ -222,6 +239,8 @@ export function createNaverSearchServer({
   server.registerTool(
     "search_local",
     {
+      title: "네이버 지역 검색",
+      annotations: NAVER_API_TOOL,
       description:
         "📍 Search for local businesses, restaurants, and places in Korea. Find location information, reviews, contact details, and business hours for Korean establishments. Returns 1 result by default; set `display` up to 5. There is no next page: `start` only supports 1. (네이버 지역 검색 - 지역 업체와 장소 정보, 기본 1개·최대 5개)",
       inputSchema: NaverLocalSearchParamsSchema.shape,
@@ -237,6 +256,8 @@ export function createNaverSearchServer({
   server.registerTool(
     "search_cafearticle",
     {
+      title: "네이버 카페글 검색",
+      annotations: NAVER_API_TOOL,
       description:
         "☕ Search Naver Cafe articles for community discussions and specialized content. Find niche communities, hobby groups, and specialized discussions on various topics. (네이버 카페글 검색 - 커뮤니티 토론과 전문 정보)",
       inputSchema: SearchArgsSchema.shape,
@@ -253,6 +274,8 @@ export function createNaverSearchServer({
   server.registerTool(
     "datalab_search",
     {
+      title: "검색어 트렌드",
+      annotations: NAVER_API_TOOL,
       description:
         "📊 Analyze search keyword trends over time using Naver DataLab. Track popularity changes, seasonal patterns, and compare multiple keywords. Perfect for market research and trend analysis. Optional device/gender/ages filters count only matching searchers (e.g. mobile searches by women aged 19-29: device 'mo', gender 'f', ages ['3','4']); results are not split by segment, so call once per segment to compare segments. (네이버 데이터랩 검색어 트렌드 분석 - device/gender/ages로 검색 사용자 조건을 좁힐 수 있습니다)",
       inputSchema: DatalabSearchSchema.shape,
@@ -268,6 +291,8 @@ export function createNaverSearchServer({
   server.registerTool(
     "datalab_shopping_category",
     {
+      title: "쇼핑 분야별 트렌드",
+      annotations: NAVER_API_TOOL,
       description:
         "🛍️ STEP 2: Analyze shopping category trends over time. Use find_category first to get category codes. BUSINESS CASES: Market size analysis, seasonal trend identification, category performance comparison. EXAMPLE: Compare '패션의류' vs '화장품' trends over 6 months. Optional device/gender/ages filters narrow the audience (e.g. women in their 20s on mobile). (네이버 쇼핑 카테고리별 트렌드 분석 - 먼저 find_category 도구로 카테고리 코드를 찾으세요)",
       inputSchema: DatalabShoppingSchema.shape,
@@ -283,6 +308,8 @@ export function createNaverSearchServer({
   server.registerTool(
     "datalab_shopping_by_device",
     {
+      title: "쇼핑 분야 기기별 트렌드",
+      annotations: NAVER_API_TOOL,
       description:
         "📱 Analyze shopping trends by device (PC vs Mobile). Use find_category first. Leave `device` empty to get PC and mobile side by side in one response (data[].group); set it only to restrict to specific group(s). Optional device/gender/ages filters narrow the audience. BUSINESS CASES: Mobile commerce strategy, responsive design priority, device-specific campaigns. EXAMPLE: 'PC 사용자가 더 많이 구매하는 카테고리는?' (기기별 쇼핑 트렌드 분석 - device를 비우면 PC/모바일을 함께 비교합니다. 먼저 find_category 도구로 카테고리 코드를 찾으세요)",
       inputSchema: DatalabShoppingDeviceSchema.shape,
@@ -298,6 +325,8 @@ export function createNaverSearchServer({
   server.registerTool(
     "datalab_shopping_by_gender",
     {
+      title: "쇼핑 분야 성별 트렌드",
+      annotations: NAVER_API_TOOL,
       description:
         "👥 Analyze shopping trends by gender (Male vs Female). Use find_category first. Leave `gender` empty to get female and male side by side in one response (data[].group); set it only to restrict to specific group(s). Optional device/gender/ages filters narrow the audience. BUSINESS CASES: Gender-targeted marketing, product positioning, demographic analysis. EXAMPLE: '화장품 쇼핑에서 남녀 비율은?' (성별 쇼핑 트렌드 분석 - gender를 비우면 남녀를 함께 비교합니다. 먼저 find_category 도구로 카테고리 코드를 찾으세요)",
       inputSchema: DatalabShoppingGenderSchema.shape,
@@ -313,6 +342,8 @@ export function createNaverSearchServer({
   server.registerTool(
     "datalab_shopping_by_age",
     {
+      title: "쇼핑 분야 연령별 트렌드",
+      annotations: NAVER_API_TOOL,
       description:
         "👶👦👨👴 Analyze shopping trends by age groups (10s, 20s, 30s, 40s, 50s, 60s+). Use find_category first. Leave `ages` empty to get every age group side by side in one response (data[].group); set it only to restrict to specific group(s). Optional device/gender/ages filters narrow the audience. BUSINESS CASES: Age-targeted products, generational preferences, lifecycle marketing. EXAMPLE: '개발 도구는 어느 연령대가 많이 구매하나?' (연령별 쇼핑 트렌드 - ages를 비우면 전 연령대를 함께 비교합니다. 먼저 find_category 도구로 카테고리 코드를 찾으세요)",
       inputSchema: DatalabShoppingAgeSchema.shape,
@@ -328,6 +359,8 @@ export function createNaverSearchServer({
   server.registerTool(
     "datalab_shopping_keywords",
     {
+      title: "쇼핑 키워드 트렌드",
+      annotations: NAVER_API_TOOL,
       description:
         "🔍 Compare specific keywords within a shopping category. Use find_category first. BUSINESS CASES: Product keyword optimization, competitor analysis, search trend identification. EXAMPLE: Within '패션' category, compare '원피스' vs '자켓' vs '드레스' trends. Optional device/gender/ages filters narrow the audience (e.g. women in their 20s on mobile). (카테고리 내 키워드 비교 - 먼저 find_category 도구로 카테고리 코드를 찾으세요)",
       inputSchema: DatalabShoppingKeywordsSchema.shape,
@@ -343,6 +376,8 @@ export function createNaverSearchServer({
   server.registerTool(
     "datalab_shopping_keyword_by_device",
     {
+      title: "쇼핑 키워드 기기별 트렌드",
+      annotations: NAVER_API_TOOL,
       description:
         "📱🔍 Analyze keyword performance by device within shopping categories. Use find_category first to get category codes. Leave `device` empty to get PC and mobile side by side in one response (data[].group); set it only to restrict to specific group(s). Optional device/gender/ages filters narrow the audience. Perfect for understanding mobile vs desktop shopping behavior for specific products. (쇼핑 키워드 기기별 트렌드 - device를 비우면 PC/모바일을 함께 비교합니다. 먼저 find_category 도구로 카테고리 코드를 찾으세요)",
       inputSchema: DatalabShoppingKeywordDeviceSchema.shape,
@@ -359,6 +394,8 @@ export function createNaverSearchServer({
   server.registerTool(
     "datalab_shopping_keyword_by_gender",
     {
+      title: "쇼핑 키워드 성별 트렌드",
+      annotations: NAVER_API_TOOL,
       description:
         "👥🔍 Analyze keyword performance by gender within shopping categories. Use find_category first to get category codes. Leave `gender` empty to get female and male side by side in one response (data[].group); set it only to restrict to specific group(s). Optional device/gender/ages filters narrow the audience. Essential for gender-targeted marketing and product positioning strategies. (쇼핑 키워드 성별 트렌드 - gender를 비우면 남녀를 함께 비교합니다. 먼저 find_category 도구로 카테고리 코드를 찾으세요)",
       inputSchema: DatalabShoppingKeywordGenderSchema.shape,
@@ -375,6 +412,8 @@ export function createNaverSearchServer({
   server.registerTool(
     "datalab_shopping_keyword_by_age",
     {
+      title: "쇼핑 키워드 연령별 트렌드",
+      annotations: NAVER_API_TOOL,
       description:
         "👶👦👨👴🔍 Analyze keyword performance by age groups within shopping categories. Use find_category first to get category codes. Leave `ages` empty to get every age group side by side in one response (data[].group); set it only to restrict to specific group(s). Optional device/gender/ages filters narrow the audience. Perfect for age-targeted marketing and understanding generational shopping preferences. (쇼핑 키워드 연령별 트렌드 - ages를 비우면 전 연령대를 함께 비교합니다. 먼저 find_category 도구로 카테고리 코드를 찾으세요)",
       inputSchema: DatalabShoppingKeywordAgeSchema.shape,
@@ -393,6 +432,8 @@ export function createNaverSearchServer({
   server.registerTool(
     "find_category",
     {
+      title: "쇼핑 카테고리 코드 찾기",
+      annotations: LOCAL_DATA_TOOL,
       description:
         "🚀 STEP 1: Find shopping categories with Korean search terms. Search in KOREAN (패션, 화장품, 가전제품, etc.) to find category codes needed for datalab tools. Smart fuzzy matching finds similar categories even with partial matches. (카테고리 검색: 한국어로 검색하여 데이터랩 분석에 필요한 카테고리 코드를 찾아주는 필수 도구)",
       inputSchema: FindCategorySchema.shape,
