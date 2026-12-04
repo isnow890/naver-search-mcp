@@ -111,3 +111,30 @@ test("동명 분류의 코드 부재 안내는 결과 개수와 관계없이 해
   const first = await findCategoryHandler({ query: "뜨개질", max_results: 1 });
   assert.equal(first.note, res.note);
 });
+
+test("결과가 없을 때의 추천 검색어는 모두 대분류로 바로 검색된다", async () => {
+  const { categories, suggestions } = await findCategoryHandler({ query: "없는카테고리검색어" });
+  assert.equal(categories, undefined);
+  assert.deepEqual([...suggestions].sort(), Object.keys(TOP_LEVEL).sort());
+
+  // 추천어를 그대로 검색하면 다시 결과 없음으로 돌아가거나 엉뚱한 분류가 나오면 안 된다.
+  for (const name of suggestions) {
+    const res = await findCategoryHandler({ query: name, max_results: 1 });
+    assert.equal(res.categories?.[0]?.code, TOP_LEVEL[name], name);
+  }
+});
+
+test("빈 검색어와 범위를 벗어난 max_results는 거절한다", async () => {
+  for (const args of [
+    { query: "" },
+    { query: "   " },
+    { query: "화장품", max_results: 0 },
+    { query: "화장품", max_results: -1 },
+    { query: "화장품", max_results: 51 },
+    { query: "화장품", max_results: 1.5 },
+  ]) {
+    await assert.rejects(() => findCategoryHandler(args), undefined, JSON.stringify(args));
+  }
+  const { categories } = await findCategoryHandler({ query: "화장품", max_results: 50 });
+  assert.ok(categories.length <= 50);
+});
