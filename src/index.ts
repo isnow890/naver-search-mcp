@@ -61,6 +61,12 @@ export const configSchema = z.object({
 const NAVER_API_TOOL = { readOnlyHint: true, openWorldHint: true } as const;
 const LOCAL_DATA_TOOL = { readOnlyHint: true, openWorldHint: false } as const;
 
+// 툴 응답은 들여쓰기 없이 직렬화한다. 데이터랩 응답은 작은 객체가 수천 개 반복돼서
+// 들여쓰기만으로 길이가 약 두 배가 되고, MCP 클라이언트의 응답 크기 한도를 쉽게 넘는다.
+function toToolText(result: unknown): string {
+  return JSON.stringify(result);
+}
+
 // Global server instance to prevent memory leaks
 let globalServerInstance: McpServer | null = null;
 let currentConfig: z.infer<typeof configSchema> | null = null;
@@ -146,7 +152,7 @@ export function createNaverSearchServer({
     async (args) => {
       const result = await searchToolHandlers.search_webkr(args);
       return {
-        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        content: [{ type: "text", text: toToolText(result) }],
       };
     }
   );
@@ -163,7 +169,7 @@ export function createNaverSearchServer({
     async (args) => {
       const result = await searchToolHandlers.search_news(args);
       return {
-        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        content: [{ type: "text", text: toToolText(result) }],
       };
     }
   );
@@ -180,7 +186,7 @@ export function createNaverSearchServer({
     async (args) => {
       const result = await searchToolHandlers.search_blog(args);
       return {
-        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        content: [{ type: "text", text: toToolText(result) }],
       };
     }
   );
@@ -197,7 +203,7 @@ export function createNaverSearchServer({
     async (args) => {
       const result = await searchToolHandlers.search_image(args);
       return {
-        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        content: [{ type: "text", text: toToolText(result) }],
       };
     }
   );
@@ -214,7 +220,7 @@ export function createNaverSearchServer({
     async (args) => {
       const result = await searchToolHandlers.search_kin(args);
       return {
-        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        content: [{ type: "text", text: toToolText(result) }],
       };
     }
   );
@@ -231,7 +237,7 @@ export function createNaverSearchServer({
     async (args) => {
       const result = await searchToolHandlers.search_encyc(args);
       return {
-        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        content: [{ type: "text", text: toToolText(result) }],
       };
     }
   );
@@ -248,7 +254,7 @@ export function createNaverSearchServer({
     async (args) => {
       const result = await searchToolHandlers.search_local(args);
       return {
-        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        content: [{ type: "text", text: toToolText(result) }],
       };
     }
   );
@@ -265,7 +271,7 @@ export function createNaverSearchServer({
     async (args) => {
       const result = await searchToolHandlers.search_cafearticle(args);
       return {
-        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        content: [{ type: "text", text: toToolText(result) }],
       };
     }
   );
@@ -283,7 +289,7 @@ export function createNaverSearchServer({
     async (args) => {
       const result = await datalabToolHandlers.datalab_search(args);
       return {
-        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        content: [{ type: "text", text: toToolText(result) }],
       };
     }
   );
@@ -300,7 +306,7 @@ export function createNaverSearchServer({
     async (args) => {
       const result = await datalabToolHandlers.datalab_shopping_category(args);
       return {
-        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        content: [{ type: "text", text: toToolText(result) }],
       };
     }
   );
@@ -317,7 +323,7 @@ export function createNaverSearchServer({
     async (args) => {
       const result = await datalabToolHandlers.datalab_shopping_by_device(args);
       return {
-        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        content: [{ type: "text", text: toToolText(result) }],
       };
     }
   );
@@ -334,7 +340,7 @@ export function createNaverSearchServer({
     async (args) => {
       const result = await datalabToolHandlers.datalab_shopping_by_gender(args);
       return {
-        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        content: [{ type: "text", text: toToolText(result) }],
       };
     }
   );
@@ -351,7 +357,7 @@ export function createNaverSearchServer({
     async (args) => {
       const result = await datalabToolHandlers.datalab_shopping_by_age(args);
       return {
-        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        content: [{ type: "text", text: toToolText(result) }],
       };
     }
   );
@@ -368,7 +374,7 @@ export function createNaverSearchServer({
     async (args) => {
       const result = await datalabToolHandlers.datalab_shopping_keywords(args);
       return {
-        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        content: [{ type: "text", text: toToolText(result) }],
       };
     }
   );
@@ -386,7 +392,7 @@ export function createNaverSearchServer({
       const result =
         await datalabToolHandlers.datalab_shopping_keyword_by_device(args);
       return {
-        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        content: [{ type: "text", text: toToolText(result) }],
       };
     }
   );
@@ -404,7 +410,7 @@ export function createNaverSearchServer({
       const result =
         await datalabToolHandlers.datalab_shopping_keyword_by_gender(args);
       return {
-        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        content: [{ type: "text", text: toToolText(result) }],
       };
     }
   );
@@ -423,7 +429,7 @@ export function createNaverSearchServer({
         args
       );
       return {
-        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        content: [{ type: "text", text: toToolText(result) }],
       };
     }
   );
@@ -441,7 +447,7 @@ export function createNaverSearchServer({
     async (args) => {
       const result = await findCategoryHandler(args);
       return {
-        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        content: [{ type: "text", text: toToolText(result) }],
       };
     }
   );
