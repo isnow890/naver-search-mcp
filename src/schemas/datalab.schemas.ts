@@ -4,7 +4,11 @@ import { z } from "zod";
 export const DatalabBaseSchema = z.object({
   startDate: z.string().describe("Start date (yyyy-mm-dd or 'today' for KST today)"),
   endDate: z.string().describe("End date (yyyy-mm-dd or 'today' for KST today)"),
-  timeUnit: z.enum(["date", "week", "month"]).describe("Time unit"),
+  timeUnit: z
+    .enum(["date", "week", "month"])
+    .describe(
+      "Time unit (date: daily, week: weekly, month: monthly). Daily returns one point per day for every group, so for ranges longer than about 3 months prefer week or month to keep the response small"
+    ),
 });
 
 // 검색어 트렌드 선택 필터
