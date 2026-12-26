@@ -79,6 +79,20 @@ const AgesBreakdown = ShoppingFilterSchema.shape.ages.describe(
   "Omit to get every age group side by side (data[].group: '10' ... '60'). Set only to restrict to specific age groups"
 );
 
+// 쇼핑 카테고리 코드
+// 네이버는 카테고리 이름("패션의류")이나 자릿수가 틀린 코드에도 HTTP 200과 빈 data를 준다.
+// 그대로 보내면 "데이터가 없는 카테고리"로 오해하게 되므로 형식이 틀린 값은 미리 거절한다.
+// 형식만 검사한다. categories.json에는 대부분의 중분류 코드가 없어서, 목록에 없다고
+// 거절하면 유효한 코드까지 막게 된다.
+const CategoryCode = z
+  .string()
+  .trim()
+  .regex(
+    /^\d{8}$/,
+    "Category must be an 8-digit code such as 50000000, not a category name. Use find_category to look up the code (카테고리 이름이 아닌 8자리 코드가 필요합니다. find_category로 코드를 찾으세요)"
+  )
+  .describe("8-digit category code from find_category (e.g. 50000000), not a category name");
+
 // 쇼핑 카테고리 스키마
 export const DatalabShoppingSchema = DatalabBaseSchema.merge(
   ShoppingFilterSchema
@@ -87,7 +101,13 @@ export const DatalabShoppingSchema = DatalabBaseSchema.merge(
     .array(
       z.object({
         name: z.string().describe("Category name"),
-        param: z.array(z.string()).describe("Category codes"),
+        // 배열이지만 API는 정확히 1개만 받는다. 여러 카테고리는 category 항목을 나눠서 비교한다.
+        param: z
+          .array(CategoryCode)
+          .length(1)
+          .describe(
+            "Exactly one category code. To compare categories, add one category entry per code"
+          ),
       })
     )
     .describe("Array of category name and code pairs"),
@@ -97,7 +117,7 @@ export const DatalabShoppingSchema = DatalabBaseSchema.merge(
 export const DatalabShoppingDeviceSchema = DatalabBaseSchema.merge(
   ShoppingFilterSchema
 ).extend({
-  category: z.string().describe("Category code"),
+  category: CategoryCode,
   device: DeviceBreakdown,
 });
 
@@ -105,7 +125,7 @@ export const DatalabShoppingDeviceSchema = DatalabBaseSchema.merge(
 export const DatalabShoppingGenderSchema = DatalabBaseSchema.merge(
   ShoppingFilterSchema
 ).extend({
-  category: z.string().describe("Category code"),
+  category: CategoryCode,
   gender: GenderBreakdown,
 });
 
@@ -113,7 +133,7 @@ export const DatalabShoppingGenderSchema = DatalabBaseSchema.merge(
 export const DatalabShoppingAgeSchema = DatalabBaseSchema.merge(
   ShoppingFilterSchema
 ).extend({
-  category: z.string().describe("Category code"),
+  category: CategoryCode,
   ages: AgesBreakdown,
 });
 
@@ -121,12 +141,18 @@ export const DatalabShoppingAgeSchema = DatalabBaseSchema.merge(
 export const DatalabShoppingKeywordsSchema = DatalabBaseSchema.merge(
   ShoppingFilterSchema
 ).extend({
-  category: z.string().describe("Category code"),
+  category: CategoryCode,
   keyword: z
     .array(
       z.object({
         name: z.string().describe("Keyword name"),
-        param: z.array(z.string()).describe("Keyword values"),
+        // 배열이지만 API는 정확히 1개만 받는다. 여러 키워드는 keyword 항목을 나눠서 비교한다.
+        param: z
+          .array(z.string())
+          .length(1)
+          .describe(
+            "Exactly one keyword. To compare keywords, add one keyword entry per keyword"
+          ),
       })
     )
     .describe("Array of keyword name and value pairs"),
@@ -136,7 +162,7 @@ export const DatalabShoppingKeywordsSchema = DatalabBaseSchema.merge(
 export const DatalabShoppingKeywordDeviceSchema = DatalabBaseSchema.merge(
   ShoppingFilterSchema
 ).extend({
-  category: z.string().describe("Category code"),
+  category: CategoryCode,
   keyword: z.string().describe("Search keyword"),
   device: DeviceBreakdown,
 });
@@ -145,7 +171,7 @@ export const DatalabShoppingKeywordDeviceSchema = DatalabBaseSchema.merge(
 export const DatalabShoppingKeywordGenderSchema = DatalabBaseSchema.merge(
   ShoppingFilterSchema
 ).extend({
-  category: z.string().describe("Category code"),
+  category: CategoryCode,
   keyword: z.string().describe("Search keyword"),
   gender: GenderBreakdown,
 });
@@ -154,7 +180,7 @@ export const DatalabShoppingKeywordGenderSchema = DatalabBaseSchema.merge(
 export const DatalabShoppingKeywordAgeSchema = DatalabBaseSchema.merge(
   ShoppingFilterSchema
 ).extend({
-  category: z.string().describe("Category code"),
+  category: CategoryCode,
   keyword: z.string().describe("Search keyword"),
   ages: AgesBreakdown,
 });
